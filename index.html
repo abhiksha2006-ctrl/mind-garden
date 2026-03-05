@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Peaceful Mind Garden</title>
+
+<!-- MOBILE SUPPORT -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body{
+margin:0;
+font-family: "Segoe UI Emoji","Noto Color Emoji","Apple Color Emoji",Arial;
+background:url("https://images.unsplash.com/photo-1501004318641-b39e6451bec6") no-repeat center/cover;
+color:white;
+text-align:center;
+overflow-x:hidden;
+}
+
+.overlay{
+background:rgba(0,0,0,0.5);
+min-height:100vh;
+padding:40px;
+}
+
+h1{
+font-size:40px;
+}
+
+/* FLIP EFFECT */
+
+@keyframes flip{
+from{
+transform:rotateY(90deg);
+opacity:0;
+}
+to{
+transform:rotateY(0deg);
+opacity:1;
+}
+}
+
+.card{
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(8px);
+padding:25px;
+margin:30px auto;
+
+/* RESPONSIVE WIDTH */
+width:90%;
+max-width:600px;
+
+border-radius:15px;
+animation:flip 0.7s ease;
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-size:16px;
+}
+
+button:hover{
+transform:scale(1.1);
+}
+
+.hidden{
+display:none;
+}
+
+#gameArea{
+height:300px;
+border:2px dashed white;
+margin:20px;
+position:relative;
+}
+
+.flower{
+font-size:32px;
+position:absolute;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<h1>Welcome to Your Mind Garden 🌸</h1>
+
+<audio autoplay loop>
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_2a7b7c01a1.mp3">
+</audio>
+
+<!-- START SLIDE -->
+
+<div class="card" id="startSlide">
+
+<p>Take a deep breath and relax.</p>
+<p>Let's begin a small journey to refresh your mind.</p>
+
+<button onclick="startJourney()">Start</button>
+
+</div>
+
+<!-- QUESTION 1 -->
+
+<div class="card hidden" id="q1">
+
+<h2>How was your day?</h2>
+
+<button onclick="next1()">It was tiring</button>
+<button onclick="next1()">It was okay</button>
+<button onclick="next1()">It was good</button>
+
+</div>
+
+<!-- MESSAGE -->
+
+<div class="card hidden" id="msg1">
+
+<h2>Remember 🌱</h2>
+
+<p>
+Every day doesn't need to be perfect.  
+Even the strongest minds need rest.  
+You deserve peace.
+</p>
+
+<button onclick="showGame()">Take a Small Break</button>
+
+</div>
+
+<!-- GAME -->
+
+<div class="card hidden" id="gameSection">
+
+<h2>Catch the Flowers 🌸</h2>
+
+<p>Let us see how many flowers you can pick in <b>15 seconds</b>.</p>
+
+<div id="gameArea"></div>
+
+<p>Flowers collected: <span id="score">0</span></p>
+
+<p id="timer">Timer will start when you pick the first flower</p>
+
+<button id="gameNext" class="hidden" onclick="showResult()">OK</button>
+
+</div>
+
+<!-- RESULT -->
+
+<div class="card hidden" id="resultSlide">
+
+<h2>Nice Try 🌼</h2>
+
+<p>You collected <b><span id="finalScore"></span></b> flowers!</p>
+
+<button onclick="next2()">Continue Journey</button>
+
+</div>
+
+<!-- QUESTION 2 -->
+
+<div class="card hidden" id="q2">
+
+<h2>What helps you relax?</h2>
+
+<button onclick="motivate()">Talking to someone</button>
+<button onclick="motivate()">Listening to music</button>
+<button onclick="motivate()">Taking a walk</button>
+
+</div>
+
+<!-- MOTIVATION -->
+
+<div class="card hidden" id="motivation">
+
+<h2>Beautiful Choice 🌼</h2>
+
+<p>
+Small steps create big healing.  
+Your mind is learning to breathe again.
+</p>
+
+<button onclick="finalMessage()">One Last Message</button>
+
+</div>
+
+<!-- FINAL -->
+
+<div class="card hidden" id="final">
+
+<h2>I am always with you 🌷</h2>
+
+<p>
+Whenever the world feels heavy,  
+come back to this garden.  
+
+Your mind deserves kindness.  
+And remember — you are never alone.
+</p>
+
+<button onclick="reloadPage()">Reload Page</button>
+
+</div>
+
+</div>
+
+<script>
+
+function startJourney(){
+document.getElementById("startSlide").style.display="none";
+document.getElementById("q1").style.display="block";
+}
+
+function next1(){
+document.getElementById("q1").style.display="none";
+document.getElementById("msg1").style.display="block";
+}
+
+function showGame(){
+document.getElementById("msg1").style.display="none";
+document.getElementById("gameSection").style.display="block";
+startGame();
+}
+
+function next2(){
+document.getElementById("resultSlide").style.display="none";
+document.getElementById("q2").style.display="block";
+}
+
+function motivate(){
+document.getElementById("q2").style.display="none";
+document.getElementById("motivation").style.display="block";
+}
+
+function finalMessage(){
+document.getElementById("motivation").style.display="none";
+document.getElementById("final").style.display="block";
+}
+
+function reloadPage(){
+location.reload();
+}
+
+let score=0;
+let time=15;
+let gameInterval;
+let timerStarted=false;
+
+function startGame(){
+
+gameInterval=setInterval(()=>{
+
+let flower=document.createElement("div");
+flower.className="flower";
+flower.innerHTML="🌸";
+
+flower.style.left=Math.random()*90+"%";
+flower.style.top=Math.random()*90+"%";
+
+flower.onclick=function(){
+
+score++;
+document.getElementById("score").innerText=score;
+flower.remove();
+
+if(!timerStarted){
+timerStarted=true;
+startTimer();
+}
+
+}
+
+document.getElementById("gameArea").appendChild(flower);
+
+setTimeout(()=>flower.remove(),2000);
+
+},700);
+
+}
+
+function startTimer(){
+
+document.getElementById("timer").innerText="Time left: 15";
+
+let timerInterval=setInterval(()=>{
+
+time--;
+document.getElementById("timer").innerText="Time left: "+time;
+
+if(time==0){
+
+clearInterval(gameInterval);
+clearInterval(timerInterval);
+
+document.getElementById("gameNext").style.display="inline-block";
+
+}
+
+},1000);
+
+}
+
+function showResult(){
+
+document.getElementById("gameSection").style.display="none";
+document.getElementById("resultSlide").style.display="block";
+
+document.getElementById("finalScore").innerText=score;
+
+}
+
+</script>
+
+</body>
+</html>
