@@ -24,7 +24,7 @@ The purpose of Mind Garden is to create a small digital space where users can pa
 
 ## 🌐 Live Website
 
-[Visit Mind Garden]()
+[Visit Mind Garden](https://abhiksha2006-ctrl.github.io/mind-garden/)
 
 ## 🚀 How to Run
 
